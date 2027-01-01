@@ -18,7 +18,7 @@ const envSchema = z.object({
   COOKIE_SECURE: z
     .enum(["true", "false"])
     .optional()
-    .transform((v) => v === "true"),
+    .transform((v) => (v === undefined ? undefined : v === "true")),
   COOKIE_SAMESITE: z.enum(["lax", "strict", "none"]).default("lax"),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(168),
@@ -58,8 +58,10 @@ export function loadEnv(overrides = {}) {
       : crypto.randomBytes(32).toString("hex");
 
   const allowedOrigins = raw.CORS_ORIGINS.split(",")
-    .map((o) => o.trim())
+    .map((o) => o.trim().replace(/\/+$/, ""))
     .filter(Boolean);
+
+  const cookieSecure = raw.COOKIE_SAMESITE === "none" ? true : (raw.COOKIE_SECURE ?? raw.NODE_ENV === "production");
 
   return {
     nodeEnv: raw.NODE_ENV,
@@ -69,7 +71,7 @@ export function loadEnv(overrides = {}) {
     mongoUri: raw.NODE_ENV === "test" ? raw.TEST_MONGODB_URI : raw.MONGODB_URI,
     testMongoUri: raw.TEST_MONGODB_URI,
     cookieSecret,
-    cookieSecure: raw.COOKIE_SECURE ?? raw.NODE_ENV === "production",
+    cookieSecure,
     cookieSameSite: raw.COOKIE_SAMESITE,
     trustProxy: raw.TRUST_PROXY,
     sessionTtlMs: raw.SESSION_TTL_HOURS * 60 * 60 * 1000,

@@ -36,7 +36,7 @@ export function createApp() {
     cors({
       origin(origin, cb) {
         if (!origin) return cb(null, true);
-        if (env.allowedOrigins.includes(origin)) return cb(null, true);
+        if (env.allowedOrigins.includes(origin.replace(/\/+$/, ""))) return cb(null, true);
         return cb(null, false);
       },
       credentials: true,

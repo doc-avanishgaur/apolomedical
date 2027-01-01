@@ -71,10 +71,14 @@ export async function apiRequest(path, options = {}) {
 
   if (!response.ok) {
     const errObj = data?.error || {};
+    const fallbackMessage =
+      response.status === 405 && !API_BASE && path.startsWith("/api/")
+        ? "API request hit the frontend host instead of the backend (HTTP 405). Set VITE_API_BASE_URL in Vercel or configure /api proxy rewrite in vercel.json."
+        : `Request failed (HTTP ${response.status}).`;
     throw new ApiError(
       response.status,
       errObj.code || "HTTP_ERROR",
-      errObj.message || `Request failed (HTTP ${response.status}).`,
+      errObj.message || fallbackMessage,
       errObj.details,
     );
   }
