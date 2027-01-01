@@ -1,5 +1,16 @@
-import React from "react";
-import { AlertCircle, CheckCircle2, ChevronRight, Loader2, RefreshCw, X } from "lucide-react";
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Loader2,
+  RefreshCw,
+  Search,
+  X,
+} from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 export function Button({
@@ -266,35 +277,376 @@ export function Field({ label, error, hint, required, children, htmlFor }) {
 export const inputClass =
   "w-full min-h-11 rounded-[14px] border border-[#d6cbd0] bg-white px-3.5 text-sm text-ink placeholder:text-[#867b86] shadow-[inset_0_2px_4px_rgba(48,30,52,0.03)] focus:border-coral-btn focus:outline-none focus:ring-3 focus:ring-coral/20 transition";
 
+function extractSelectOptions(children) {
+  const result = [];
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement(child)) return;
+    if (child.type === React.Fragment) {
+      result.push(...extractSelectOptions(child.props.children));
+      return;
+    }
+    if (child.type === "option") {
+      const label =
+        typeof child.props.children === "string" || typeof child.props.children === "number"
+          ? String(child.props.children)
+          : React.Children.toArray(child.props.children)
+              .map((c) => (typeof c === "string" || typeof c === "number" ? String(c) : ""))
+              .join("");
+      result.push({
+        value: child.props.value !== undefined ? String(child.props.value) : label,
+        label,
+        disabled: Boolean(child.props.disabled),
+      });
+    }
+  });
+  return result;
+}
+
+export function Select({
+  value,
+  onChange,
+  options: optionsProp,
+  children,
+  placeholder,
+  disabled = false,
+  className = "",
+  variant = "field",
+  name,
+  id,
+  "aria-label": ariaLabel,
+  searchable,
+}) {
+  const { t } = useLanguage();
+  const autoId = useId();
+  const listboxId = `select-list-${autoId.replace(/:/g, "")}`;
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  const [open, setOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [coords, setCoords] = useState({
+    top: 0,
+    left: 0,
+    width: 220,
+    maxHeight: 260,
+    side: "bottom",
+  });
+
+  const options = useMemo(
+    () =>
+      optionsProp
+        ? optionsProp.map((o) => ({
+            value: String(o.value),
+            label: String(o.label),
+            disabled: Boolean(o.disabled),
+          }))
+        : extractSelectOptions(children),
+    [optionsProp, children],
+  );
+
+  const enableSearch = searchable ?? options.length > 8;
+  const currentValue = value === undefined || value === null ? "" : String(value);
+  const selectedOption = options.find((o) => o.value === currentValue) || null;
+
+  const filteredOptions = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    if (!enableSearch || !q) return options;
+    return options.filter((o) => o.label.toLowerCase().includes(q));
+  }, [enableSearch, options, searchTerm]);
+
+  const updatePosition = () => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const gap = 6;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const spaceBelow = vh - rect.bottom - gap - 10;
+    const spaceAbove = rect.top - gap - 10;
+    const desiredHeight = Math.min(300, Math.max(120, filteredOptions.length * 42 + (enableSearch ? 52 : 16)));
+    const side = spaceBelow < Math.min(desiredHeight, 200) && spaceAbove > spaceBelow ? "top" : "bottom";
+    const maxHeight = Math.max(140, Math.min(300, side === "top" ? spaceAbove : spaceBelow));
+    const width = Math.max(rect.width, variant === "pill" ? 148 : rect.width);
+    const maxLeft = Math.max(8, vw - width - 8);
+    const left = Math.min(Math.max(8, rect.left), maxLeft);
+    const top = side === "top" ? Math.max(8, rect.top - gap - maxHeight) : rect.bottom + gap;
+    setCoords({ top, left, width, maxHeight, side });
+  };
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePosition();
+  }, [open, filteredOptions.length]);
+
+  useEffect(() => {
+    if (!open) return;
+    const selectedIdx = filteredOptions.findIndex((o) => o.value === currentValue && !o.disabled);
+    setActiveIndex(selectedIdx >= 0 ? selectedIdx : filteredOptions.findIndex((o) => !o.disabled));
+    if (enableSearch) {
+      requestAnimationFrame(() => searchInputRef.current?.focus());
+    }
+
+    const onPointerDown = (e) => {
+      if (triggerRef.current?.contains(e.target)) return;
+      if (menuRef.current?.contains(e.target)) return;
+      setOpen(false);
+      setSearchTerm("");
+    };
+    const onResizeOrScroll = () => updatePosition();
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setOpen(false);
+        setSearchTerm("");
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown, { passive: true });
+    document.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("resize", onResizeOrScroll);
+    window.addEventListener("scroll", onResizeOrScroll, true);
+
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("resize", onResizeOrScroll);
+      window.removeEventListener("scroll", onResizeOrScroll, true);
+    };
+  }, [open]);
+
+  function selectValue(opt) {
+    if (!opt || opt.disabled) return;
+    onChange?.({ target: { value: opt.value, name } });
+    setOpen(false);
+    setSearchTerm("");
+    triggerRef.current?.focus();
+  }
+
+  function handleTriggerKeyDown(e) {
+    if (disabled) return;
+    if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      setOpen(true);
+      return;
+    }
+    if (!open) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => {
+        for (let i = prev + 1; i < filteredOptions.length; i += 1) {
+          if (!filteredOptions[i].disabled) return i;
+        }
+        return prev;
+      });
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) => {
+        for (let i = prev - 1; i >= 0; i -= 1) {
+          if (!filteredOptions[i].disabled) return i;
+        }
+        return prev;
+      });
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (activeIndex >= 0 && filteredOptions[activeIndex]) {
+        selectValue(filteredOptions[activeIndex]);
+      }
+    }
+  }
+
+  const triggerBase =
+    variant === "pill"
+      ? "inline-flex items-center justify-between gap-2 min-h-9 rounded-full border border-[#dfd2d0] bg-white px-3.5 text-xs font-bold text-ink shadow-[0_2px_0_#eaded9,inset_0_1px_0_#fff] hover:border-coral/45 hover:bg-[#fff9f5] transition"
+      : "flex w-full items-center justify-between gap-2 min-h-11 rounded-[14px] border border-[#d6cbd0] bg-white px-3.5 text-sm text-ink shadow-[inset_0_2px_4px_rgba(48,30,52,0.03)] hover:border-[#b9aab1] transition";
+
+  const openStateClass = open
+    ? "border-coral-btn ring-3 ring-coral/20 bg-white"
+    : "";
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        role="combobox"
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-controls={listboxId}
+        aria-label={ariaLabel}
+        disabled={disabled}
+        onClick={() => !disabled && setOpen((v) => !v)}
+        onKeyDown={handleTriggerKeyDown}
+        className={`${triggerBase} ${openStateClass} text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:border-coral-btn focus:ring-3 focus:ring-coral/20 ${className}`}
+      >
+        <span
+          className={`truncate ${
+            selectedOption ? "text-ink" : "text-[#867b86]"
+          } ${variant === "pill" ? "font-bold" : "font-medium"}`}
+        >
+          {selectedOption ? selectedOption.label : placeholder || t("Select...", "चुनें...")}
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 shrink-0 text-[#7c6c7e] transition-transform duration-200 ${
+            open ? "rotate-180 text-coral-btn" : ""
+          }`}
+        />
+      </button>
+
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            ref={menuRef}
+            data-side={coords.side}
+            style={{
+              position: "fixed",
+              top: `${coords.top}px`,
+              left: `${coords.left}px`,
+              width: `${coords.width}px`,
+              maxHeight: `${coords.maxHeight}px`,
+              zIndex: 140,
+            }}
+            className="admin-dropdown-menu flex flex-col overflow-hidden rounded-[18px] bg-white/98 backdrop-blur-xl border border-white shadow-[0_24px_50px_-14px_rgba(48,30,52,0.32),0_4px_14px_-4px_rgba(48,30,52,0.14),0_2px_0_rgba(229,217,219,0.9),inset_0_1px_0_#fff] p-1.5"
+          >
+            {enableSearch && (
+              <div className="relative mb-1.5 shrink-0">
+                <Search className="w-3.5 h-3.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setActiveIndex(0);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      setActiveIndex((prev) => Math.min(filteredOptions.length - 1, prev + 1));
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setActiveIndex((prev) => Math.max(0, prev - 1));
+                    } else if (e.key === "Enter") {
+                      e.preventDefault();
+                      if (filteredOptions[activeIndex]) {
+                        selectValue(filteredOptions[activeIndex]);
+                      }
+                    }
+                  }}
+                  placeholder={t("Search options...", "खोजें...")}
+                  className="w-full min-h-9 rounded-[11px] bg-[#fbf5f1] border border-[#e6d8d4] pl-8 pr-3 text-xs text-ink placeholder:text-[#8d7f8d] focus:outline-none focus:border-coral-btn"
+                />
+              </div>
+            )}
+
+            <div
+              id={listboxId}
+              role="listbox"
+              className="flex-1 min-h-0 overflow-y-auto space-y-0.5 pr-0.5"
+            >
+              {filteredOptions.length === 0 ? (
+                <div className="px-3 py-4 text-center text-xs text-muted font-medium">
+                  {t("No matching options", "कोई विकल्प नहीं मिला")}
+                </div>
+              ) : (
+                filteredOptions.map((opt, idx) => {
+                  const selected = opt.value === currentValue;
+                  const active = idx === activeIndex;
+                  return (
+                    <button
+                      key={`${opt.value}-${idx}`}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      disabled={opt.disabled}
+                      onMouseEnter={() => !opt.disabled && setActiveIndex(idx)}
+                      onClick={() => selectValue(opt)}
+                      className={`w-full flex items-center justify-between gap-2.5 text-left rounded-[12px] px-3 py-2 text-[13px] leading-snug transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                        selected
+                          ? "bg-gradient-to-r from-[#ffebe5] to-[#ffe0d6] text-[#a32820] font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]"
+                          : active
+                            ? "bg-[#fff4ee] text-ink font-medium"
+                            : "text-ink font-medium hover:bg-[#fff4ee]"
+                      }`}
+                    >
+                      <span className="min-w-0 break-words">{opt.label}</span>
+                      {selected && (
+                        <Check className="w-4 h-4 shrink-0 text-coral-btn" strokeWidth={2.6} />
+                      )}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
 export function Modal({ open, onClose, title, children, maxWidth = "max-w-xl" }) {
   const { t } = useLanguage();
-  if (!open) return null;
-  return (
+
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose?.();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, onClose]);
+
+  if (!open || typeof document === "undefined") return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#27142980] backdrop-blur-[4px] p-0 sm:p-4"
+      className="admin-modal-backdrop fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-[#21102485] backdrop-blur-[6px] p-0 sm:p-5 overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-label={title}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose?.();
+      }}
     >
       <div
-        className={`w-full ${maxWidth} max-h-[92dvh] overflow-y-auto bg-white rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 shadow-[0_28px_60px_-14px_rgba(24,10,28,0.42),inset_0_1.5px_0_rgba(255,255,255,0.95)]`}
+        className={`admin-modal-panel relative w-full ${maxWidth} max-h-[92dvh] sm:max-h-[88dvh] flex flex-col overflow-hidden bg-white rounded-t-[28px] sm:rounded-[28px] border border-white/95 shadow-[0_32px_72px_-16px_rgba(24,10,28,0.48),0_4px_0_rgba(232,219,215,0.5),inset_0_1.5px_0_rgba(255,255,255,0.98)]`}
       >
-        <div className="w-11 h-1.5 rounded-full bg-[#e2d8dc] mx-auto mb-3 sm:hidden" aria-hidden="true" />
-        <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-line">
-          <h2 className="text-lg sm:text-xl font-bold text-ink tracking-[-0.02em]">
-            {title}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("Close", "बंद करें")}
-            className="w-10 h-10 rounded-full bg-paper grid place-items-center text-ink hover:bg-[#ffdfd4] active:scale-95 transition cursor-pointer shrink-0 shadow-sm"
-          >
-            <X className="w-5 h-5" />
-          </button>
+        <div className="shrink-0 bg-gradient-to-b from-[#fffaf6] to-white px-5 sm:px-6 pt-3 sm:pt-5 pb-3.5 border-b border-[#efe4e0]">
+          <div
+            className="w-11 h-1.5 rounded-full bg-[#e2d6d3] mx-auto mb-3 sm:hidden"
+            aria-hidden="true"
+          />
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg sm:text-xl font-bold text-ink tracking-[-0.02em] leading-snug">
+              {title}
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t("Close", "बंद करें")}
+              className="w-9 h-9 rounded-full bg-paper border border-[#eadad5] grid place-items-center text-ink hover:bg-[#ffdfd4] hover:border-coral/40 active:scale-95 transition cursor-pointer shrink-0 shadow-[0_2px_0_#eadad5]"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-        {children}
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 py-4 sm:py-5">
+          {children}
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

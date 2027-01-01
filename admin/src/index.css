@@ -86,7 +86,7 @@
 }
 
 .admin-page-enter {
-  animation: adminPageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: adminPageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @keyframes adminPageEnter {
@@ -96,7 +96,55 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+  }
+}
+
+.admin-modal-backdrop {
+  animation: adminBackdropIn 0.2s ease-out both;
+}
+
+.admin-modal-panel {
+  animation: adminModalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes adminBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes adminModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.admin-dropdown-menu {
+  animation: adminDropdownIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+
+.admin-dropdown-menu[data-side="top"] {
+  transform-origin: bottom center;
+}
+
+@keyframes adminDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
