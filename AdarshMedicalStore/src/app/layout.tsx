@@ -8,7 +8,7 @@ import { pharmacy } from "@/data/store";
 export const metadata: Metadata = {
   title: `Home · ${pharmacy.name[0]}`,
   robots: { index: false, follow: false },
-  icons: { icon: "/assets/mark.svg" },
+  icons: { icon: "/assets/logo.png" },
 };
 
 export const viewport: Viewport = {

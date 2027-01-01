@@ -19,7 +19,7 @@ import { PrescriptionButton } from "./PrescriptionButton";
 
 export function HomeSearch() {
   const { lang, t, href } = useLanguage();
-  const { store, items } = usePublicCatalogue();
+  const { store, items, source } = usePublicCatalogue();
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
@@ -27,6 +27,18 @@ export function HomeSearch() {
   const term = normalizeSearch(query);
   const showSuggestions = focused && term.length > 0;
   const list = term ? items.filter((row) => matchesItem(row, term)) : [];
+
+  const suggestedPills =
+    source === "local_demo"
+      ? [
+          { q: "Paracetamol", label: t("Paracetamol", "पैरासिटामोल") },
+          { q: "ORS", label: t("ORS", "ओआरएस") },
+          { q: "Cetirizine", label: t("Cetirizine", "सेटिरिज़िन") },
+        ]
+      : items.slice(0, 3).map((row) => ({
+          q: getItemName(row, lang),
+          label: getItemName(row, lang),
+        }));
 
   const placeholder = t("Search for a medicine", "दवा का नाम लिखें");
 
@@ -70,8 +82,9 @@ export function HomeSearch() {
             }
           }}
         />
-        <button type="submit" className="button coral">
-          {t("Search", "खोजें")}
+        <button type="submit" className="button coral hero-search-btn">
+          <span>{t("Search", "खोजें")}</span>
+          <span aria-hidden="true" className="btn-arrow">→</span>
         </button>
       </form>
 
@@ -126,16 +139,24 @@ export function HomeSearch() {
         )}
       </div>
 
-      <div className="try" hidden={showSuggestions}>
-        <span>{t("Try", "खोजें")}</span>
-        <Link href={`${href("/stock")}#q=Paracetamol`}>
-          {t("Paracetamol", "पैरासिटामोल")}
-        </Link>
-        <Link href={`${href("/stock")}#q=ORS`}>{t("ORS", "ओआरएस")}</Link>
-        <Link href={`${href("/stock")}#q=Cetirizine`}>
-          {t("Cetirizine", "सेटिरिज़िन")}
-        </Link>
-      </div>
+      {suggestedPills.length > 0 && (
+        <div className="try" hidden={showSuggestions}>
+          <span>{t("Try", "खोजें")}</span>
+          {suggestedPills.map((pill) => (
+            <Link
+              key={pill.q}
+              href={`${href("/stock")}#${new URLSearchParams({ q: pill.q }).toString()}`}
+            >
+              {pill.label}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <Link className="hero-browse-link" href={href("/stock")} hidden={showSuggestions}>
+        <span>{t("Browse all medicines", "सभी दवाएँ देखें")}</span>
+        <span aria-hidden="true">→</span>
+      </Link>
     </>
   );
 }

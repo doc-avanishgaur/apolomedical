@@ -13,12 +13,12 @@ export async function getOrCreateSettings(session = null) {
         hi: env.defaultStoreName === "A POLO PHARMACY" ? "ए पोलो फ़ार्मेसी" : env.defaultStoreName,
       },
       locality: {
-        en: "Sultanpur, Uttar Pradesh",
-        hi: "सुल्तानपुर, उत्तर प्रदेश",
+        en: "Alipur Bazar, Kadipur, Sultanpur",
+        hi: "अलीपुर बाज़ार, कादीपुर, सुल्तानपुर",
       },
       address: {
-        en: "GATA NO 113 ALIPUR BAZAR VILL BAHAUDDINPUR THANA AKHAND NAGAR, GROUND FLOOR KADIPUR, Sultanpur, Uttar Pradesh-228171",
-        hi: "गाटा नं. 113, अलीपुर बाज़ार, ग्राम बहाउद्दीनपुर, थाना अखंड नगर, ग्राउंड फ्लोर, कादीपुर, सुल्तानपुर, उत्तर प्रदेश-228171",
+        en: "Gata No. 113, Alipur Bazar, Vill. Bahauddinpur, Thana Akhand Nagar, Ground Floor, Kadipur, Sultanpur, Uttar Pradesh – 228171",
+        hi: "गाटा नं. 113, अलीपुर बाज़ार, ग्राम बहाउद्दीनपुर, थाना अखंड नगर, ग्राउंड फ्लोर, कादीपुर, सुल्तानपुर, उत्तर प्रदेश – 228171",
       },
       state: env.defaultStoreState,
       discounts: {

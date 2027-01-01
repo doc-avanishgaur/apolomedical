@@ -40,15 +40,21 @@
 
 @layer base {
   html {
-    background: #fcf8f5;
+    background: #fbf4ef;
     color: #301e34;
     font-family: DM, Hindi, sans-serif;
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
   body {
     margin: 0;
     min-height: 100dvh;
-    background: #fcf8f5;
+    background-color: #fbf4ef;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255, 224, 210, 0.55) 0%, transparent 40%),
+      radial-gradient(circle at 88% 12%, rgba(214, 245, 229, 0.48) 0%, transparent 36%),
+      radial-gradient(circle at 50% 96%, rgba(238, 228, 255, 0.35) 0%, transparent 42%);
+    background-attachment: fixed;
     color: #301e34;
   }
   h1, h2, h3, .font-display {
@@ -60,6 +66,7 @@
   }
   button, a, select, input, textarea {
     -webkit-tap-highlight-color: rgba(235, 81, 67, 0.14);
+    touch-action: manipulation;
   }
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
     outline: 3px solid #906add;
@@ -71,8 +78,75 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Soft ambient glass & 3D depth helpers */
+.admin-glass-surface {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(254, 245, 239, 0.82) 100%);
+  backdrop-filter: blur(20px) saturate(1.65);
+  -webkit-backdrop-filter: blur(20px) saturate(1.65);
+}
+
+.admin-page-enter {
+  animation: adminPageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes adminPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Floating 3D glassmorphic mobile bottom dock */
+.mobile-bottom-nav {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.93) 0%,
+    rgba(254, 245, 239, 0.88) 100%
+  );
+  backdrop-filter: blur(22px) saturate(1.75);
+  -webkit-backdrop-filter: blur(22px) saturate(1.75);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 20px 38px -10px rgba(48, 30, 52, 0.28),
+    0 8px 16px -6px rgba(48, 30, 52, 0.14),
+    0 4px 0 rgba(225, 209, 204, 0.92),
+    inset 0 2px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 5px rgba(48, 30, 52, 0.05);
+}
+
+.mobile-dock-pill-active {
+  background: linear-gradient(155deg, #ff7c6c 0%, #eb5143 52%, #c83327 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 10px 20px -4px rgba(217, 66, 53, 0.48),
+    0 4px 0 #9b2219,
+    inset 0 2px 3px rgba(255, 255, 255, 0.52),
+    inset 0 -3px 5px rgba(126, 20, 14, 0.28);
+}
+
 @media (pointer: coarse) {
   body:has(input:focus, textarea:focus, select:focus) .mobile-bottom-nav {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -11,6 +11,7 @@
     "start": "node src/index.js",
     "mongo:rs": "powershell -ExecutionPolicy Bypass -File src/scripts/startLocalRs.ps1",
     "create-owner": "node src/scripts/createOwner.js",
+    "seed:admin": "node src/scripts/seedAdmin.js",
     "seed:dev": "node src/scripts/seedDev.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js"
   },

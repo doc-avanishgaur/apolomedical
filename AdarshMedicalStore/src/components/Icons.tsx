@@ -18,7 +18,9 @@ export type IconName =
   | "download"
   | "phone"
   | "print"
-  | "copy";
+  | "copy"
+  | "truck"
+  | "heart";
 
 function renderIconPaths(name: IconName): React.ReactNode {
   switch (name) {
@@ -106,6 +108,18 @@ function renderIconPaths(name: IconName): React.ReactNode {
           <rect x="8" y="8" width="13" height="13" rx="2" />
           <path d="M5 16H3V3h13v2" />
         </>
+      );
+    case "truck":
+      return (
+        <>
+          <path d="M3 6h11v10H3zM14 9h4l3 3v4h-7V9Z" />
+          <circle cx="7.5" cy="17.5" r="2" />
+          <circle cx="17.5" cy="17.5" r="2" />
+        </>
+      );
+    case "heart":
+      return (
+        <path d="M12 20.5s-7.5-4.7-9.2-9C1.4 8 3.6 4.5 7.3 4.5c2 0 3.6 1 4.7 2.6 1.1-1.6 2.7-2.6 4.7-2.6 3.7 0 5.9 3.5 4.5 7-1.7 4.3-9.2 9-9.2 9Z" />
       );
   }
 }

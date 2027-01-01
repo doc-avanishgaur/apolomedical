@@ -218,16 +218,16 @@ export function InventoryPage() {
           </select>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap gap-2 pb-0.5">
           {filterTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`min-h-9 px-3.5 rounded-full text-xs font-bold transition cursor-pointer ${
+              className={`min-h-9 px-4 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 filter === tab.id
-                  ? "bg-ink text-white"
-                  : "bg-paper text-ink hover:bg-[#ffdfd4]"
+                  ? "bg-gradient-to-b from-[#432949] to-[#2d1a32] text-white shadow-[0_2px_0_#1c0d20,0_6px_12px_-4px_rgba(48,30,52,0.38)]"
+                  : "bg-paper text-ink border border-[#eaded8] hover:bg-[#ffdfd4]"
               }`}
             >
               {tab.label}
@@ -265,7 +265,7 @@ export function InventoryPage() {
                 key={item.id}
                 type="button"
                 onClick={() => navigate(`/inventory/${item.id}`)}
-                className="w-full text-left bg-white border border-line rounded-2xl p-4 active:scale-[0.99] transition cursor-pointer"
+                className="w-full text-left bg-white/95 border border-white rounded-[20px] p-4 shadow-[0_10px_22px_-12px_rgba(48,30,52,0.14),0_2px_0_rgba(229,218,220,0.85),inset_0_1px_0_#fff] active:translate-y-[1px] transition-all cursor-pointer"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -304,7 +304,7 @@ export function InventoryPage() {
         <Card className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
-              <tr className="bg-paper text-ink border-b border-line">
+              <tr className="bg-gradient-to-b from-[#fef7f2] to-[#fbeee6] text-ink border-b border-[#eaded8]">
                 <th className="py-3 px-4 font-bold">{t("Item", "उत्पाद")}</th>
                 <th className="py-3 px-3 font-bold">{t("Pack / Base Unit", "पैक / इकाई")}</th>
                 <th className="py-3 px-3 font-bold">{t("Balance", "उपलब्ध मात्रा")}</th>

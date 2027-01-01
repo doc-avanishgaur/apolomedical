@@ -68,10 +68,19 @@ export function SettingsPage() {
         pharmacistEn: s.pharmacistName?.en || "",
         pharmacistHi: s.pharmacistName?.hi || "",
         registration: s.registration || "",
+        qualification: s.qualification || "",
         holderEn: s.holder?.en || "",
         holderHi: s.holder?.hi || "",
+        constitutionEn: s.constitution?.en || "",
+        constitutionHi: s.constitution?.hi || "",
         form20: s.form20 || "",
         form21: s.form21 || "",
+        issueDate: s.issueDate || "",
+        validUpto: s.validUpto || "",
+        fileNo: s.fileNo || "",
+        siteId: s.siteId || "",
+        authorityEn: s.authority?.en || "",
+        authorityHi: s.authority?.hi || "",
         exactPublicQuantity: Boolean(s.exactPublicQuantity),
         discountsEnabled: Boolean(s.discounts?.enabled),
         brandedPercent: s.discounts?.brandedPercent ?? 10,
@@ -156,6 +165,76 @@ export function SettingsPage() {
             <Field label={t("Closing Time (IST)", "बंद होने का समय")}>
               <input disabled={!isOwner} type="time" className={inputClass} value={form.closing} onChange={(e) => setForm((f) => ({ ...f, closing: e.target.value }))} />
             </Field>
+            <div className="sm:col-span-2">
+              <Field label={t("Full Address (EN)", "पूरा पता (EN)")}>
+                <input disabled={!isOwner} className={inputClass} value={form.addressEn} onChange={(e) => setForm((f) => ({ ...f, addressEn: e.target.value }))} />
+              </Field>
+            </div>
+            <div className="sm:col-span-2">
+              <Field label={t("Full Address (HI)", "पूरा पता (HI)")}>
+                <input disabled={!isOwner} className={inputClass} value={form.addressHi} onChange={(e) => setForm((f) => ({ ...f, addressHi: e.target.value }))} />
+              </Field>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-line space-y-3">
+            <h2 className="text-sm font-bold text-ink">
+              {t("Pharmacist & Drug Licences (shown publicly)", "फार्मासिस्ट और औषधि लाइसेंस")}
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field label={t("Pharmacist Name (EN)", "फार्मासिस्ट नाम (EN)")}>
+                <input disabled={!isOwner} className={inputClass} value={form.pharmacistEn} onChange={(e) => setForm((f) => ({ ...f, pharmacistEn: e.target.value }))} />
+              </Field>
+              <Field label={t("Pharmacist Name (HI)", "फार्मासिस्ट नाम (HI)")}>
+                <input disabled={!isOwner} className={inputClass} value={form.pharmacistHi} onChange={(e) => setForm((f) => ({ ...f, pharmacistHi: e.target.value }))} />
+              </Field>
+              <Field label={t("Qualification", "योग्यता")}>
+                <input disabled={!isOwner} className={inputClass} value={form.qualification} onChange={(e) => setForm((f) => ({ ...f, qualification: e.target.value }))} />
+              </Field>
+              <Field label={t("Registration / Member ID", "पंजीकरण / सदस्य संख्या")}>
+                <input disabled={!isOwner} className={inputClass} value={form.registration} onChange={(e) => setForm((f) => ({ ...f, registration: e.target.value }))} />
+              </Field>
+              <Field label={t("Licence Holder (EN)", "लाइसेंस धारक (EN)")}>
+                <input disabled={!isOwner} className={inputClass} value={form.holderEn} onChange={(e) => setForm((f) => ({ ...f, holderEn: e.target.value }))} />
+              </Field>
+              <Field label={t("Licence Holder (HI)", "लाइसेंस धारक (HI)")}>
+                <input disabled={!isOwner} className={inputClass} value={form.holderHi} onChange={(e) => setForm((f) => ({ ...f, holderHi: e.target.value }))} />
+              </Field>
+              <Field label={t("Constitution (EN)", "संस्था प्रकार (EN)")}>
+                <input disabled={!isOwner} className={inputClass} value={form.constitutionEn} onChange={(e) => setForm((f) => ({ ...f, constitutionEn: e.target.value }))} />
+              </Field>
+              <Field label={t("Constitution (HI)", "संस्था प्रकार (HI)")}>
+                <input disabled={!isOwner} className={inputClass} value={form.constitutionHi} onChange={(e) => setForm((f) => ({ ...f, constitutionHi: e.target.value }))} />
+              </Field>
+              <Field label={t("Form 20 Number", "फ़ॉर्म 20 संख्या")}>
+                <input disabled={!isOwner} className={inputClass} value={form.form20} onChange={(e) => setForm((f) => ({ ...f, form20: e.target.value }))} />
+              </Field>
+              <Field label={t("Form 21 Number", "फ़ॉर्म 21 संख्या")}>
+                <input disabled={!isOwner} className={inputClass} value={form.form21} onChange={(e) => setForm((f) => ({ ...f, form21: e.target.value }))} />
+              </Field>
+              <Field label={t("Issue Date", "जारी तिथि")}>
+                <input disabled={!isOwner} className={inputClass} value={form.issueDate} onChange={(e) => setForm((f) => ({ ...f, issueDate: e.target.value }))} />
+              </Field>
+              <Field label={t("Valid Upto", "वैधता तिथि")}>
+                <input disabled={!isOwner} className={inputClass} value={form.validUpto} onChange={(e) => setForm((f) => ({ ...f, validUpto: e.target.value }))} />
+              </Field>
+              <Field label={t("File No.", "फ़ाइल संख्या")}>
+                <input disabled={!isOwner} className={inputClass} value={form.fileNo} onChange={(e) => setForm((f) => ({ ...f, fileNo: e.target.value }))} />
+              </Field>
+              <Field label={t("Site ID", "साइट आईडी")}>
+                <input disabled={!isOwner} className={inputClass} value={form.siteId} onChange={(e) => setForm((f) => ({ ...f, siteId: e.target.value }))} />
+              </Field>
+              <div className="sm:col-span-2">
+                <Field label={t("Licensing Authority (EN)", "लाइसेंस प्राधिकरण (EN)")}>
+                  <input disabled={!isOwner} className={inputClass} value={form.authorityEn} onChange={(e) => setForm((f) => ({ ...f, authorityEn: e.target.value }))} />
+                </Field>
+              </div>
+              <div className="sm:col-span-2">
+                <Field label={t("Licensing Authority (HI)", "लाइसेंस प्राधिकरण (HI)")}>
+                  <input disabled={!isOwner} className={inputClass} value={form.authorityHi} onChange={(e) => setForm((f) => ({ ...f, authorityHi: e.target.value }))} />
+                </Field>
+              </div>
+            </div>
           </div>
 
           <label className="flex items-center gap-2.5 text-sm font-bold pt-2">
@@ -229,9 +308,16 @@ export function SettingsPage() {
                   closing: form.closing,
                   pharmacistName: { en: form.pharmacistEn, hi: form.pharmacistHi },
                   registration: form.registration,
+                  qualification: form.qualification,
                   holder: { en: form.holderEn, hi: form.holderHi },
+                  constitution: { en: form.constitutionEn, hi: form.constitutionHi },
                   form20: form.form20,
                   form21: form.form21,
+                  issueDate: form.issueDate,
+                  validUpto: form.validUpto,
+                  fileNo: form.fileNo,
+                  siteId: form.siteId,
+                  authority: { en: form.authorityEn, hi: form.authorityHi },
                   exactPublicQuantity: form.exactPublicQuantity,
                   discounts: {
                     enabled: form.discountsEnabled,

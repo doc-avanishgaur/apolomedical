@@ -37,7 +37,7 @@ export function createApp() {
       origin(origin, cb) {
         if (!origin) return cb(null, true);
         if (env.allowedOrigins.includes(origin)) return cb(null, true);
-        return cb(new Error("Origin not allowed by CORS policy."));
+        return cb(null, false);
       },
       credentials: true,
       methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],

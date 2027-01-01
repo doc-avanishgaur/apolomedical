@@ -9,6 +9,7 @@ import { SiteShell } from "./SiteShell";
 import { StoreStatus } from "./StoreStatus";
 import { StoreHours } from "./StoreHours";
 import { VisitActions } from "./VisitActions";
+import { StoreMapAnimation } from "./StoreMapAnimation";
 import { Icon } from "./Icons";
 
 export function VisitView() {
@@ -58,6 +59,7 @@ export function VisitView() {
           />
         </div>
       </section>
+      <StoreMapAnimation />
       <section className="wrap records section">
         <article>
           <h2>{t("Opening hours", "दुकान का समय")}</h2>

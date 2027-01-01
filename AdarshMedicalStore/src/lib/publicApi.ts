@@ -38,9 +38,16 @@ export interface PublicApiPayload {
     closing: string;
     pharmacist: { en: string; hi: string };
     registration: string;
+    qualification?: string;
     holder: { en: string; hi: string };
+    constitution?: { en: string; hi: string };
     form20: string;
     form21: string;
+    issueDate?: string;
+    validUpto?: string;
+    fileNo?: string;
+    siteId?: string;
+    authority?: { en: string; hi: string };
     demo: boolean;
     exactPublicQuantity: boolean;
     discounts: {
@@ -76,9 +83,20 @@ export function mapPublicStoreToConfig(payload: PublicApiPayload): PharmacyConfi
     closing: s.closing || "22:00",
     pharmacist: [s.pharmacist?.en || "", s.pharmacist?.hi || s.pharmacist?.en || ""],
     registration: s.registration || "",
+    ...(s.qualification ? { qualification: s.qualification } : {}),
     holder: [s.holder?.en || "", s.holder?.hi || s.holder?.en || ""],
+    ...(s.constitution?.en
+      ? { constitution: [s.constitution.en, s.constitution.hi || s.constitution.en] as const }
+      : {}),
     form20: s.form20 || "",
     form21: s.form21 || "",
+    ...(s.issueDate ? { issueDate: s.issueDate } : {}),
+    ...(s.validUpto ? { validUpto: s.validUpto } : {}),
+    ...(s.fileNo ? { fileNo: s.fileNo } : {}),
+    ...(s.siteId ? { siteId: s.siteId } : {}),
+    ...(s.authority?.en
+      ? { authority: [s.authority.en, s.authority.hi || s.authority.en] as const }
+      : {}),
     stockDate: payload.stockDate,
   };
 }

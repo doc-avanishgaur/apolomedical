@@ -18,9 +18,16 @@ export interface PharmacyConfig {
   closing: string;
   pharmacist: TextPair;
   registration: string;
+  qualification?: string;
   holder: TextPair;
+  constitution?: TextPair;
   form20: string;
   form21: string;
+  issueDate?: string;
+  validUpto?: string;
+  fileNo?: string;
+  siteId?: string;
+  authority?: TextPair;
   stockDate: string;
 }
 
@@ -31,19 +38,32 @@ export const pharmacy: PharmacyConfig = {
   // Customer discounts on MRP for explicitly tagged packs. Never enter shop margins here.
   discounts: { enabled: false, branded: 10, generic: 40 },
   name: ["A POLO PHARMACY", "ए पोलो फ़ार्मेसी"],
-  locality: ["Sultanpur, Uttar Pradesh", "सुल्तानपुर, उत्तर प्रदेश"],
-  address: [
-    "GATA NO 113 ALIPUR BAZAR VILL BAHAUDDINPUR THANA AKHAND NAGAR, GROUND FLOOR KADIPUR, Sultanpur, Uttar Pradesh-228171",
-    "गाटा नं. 113, अलीपुर बाज़ार, ग्राम बहाउद्दीनपुर, थाना अखंड नगर, ग्राउंड फ्लोर, कादीपुर, सुल्तानपुर, उत्तर प्रदेश-228171",
+  locality: [
+    "Alipur Bazar, Kadipur, Sultanpur",
+    "अलीपुर बाज़ार, कादीपुर, सुल्तानपुर",
   ],
-  phone: "", // e.g. +91 followed by the actual ten digits
+  address: [
+    "Gata No. 113, Alipur Bazar, Vill. Bahauddinpur, Thana Akhand Nagar, Ground Floor, Kadipur, Sultanpur, Uttar Pradesh – 228171",
+    "गाटा नं. 113, अलीपुर बाज़ार, ग्राम बहाउद्दीनपुर, थाना अखंड नगर, ग्राउंड फ्लोर, कादीपुर, सुल्तानपुर, उत्तर प्रदेश – 228171",
+  ],
+  phone: "+919628705250", // e.g. +91 followed by the actual ten digits
   mapsUrl: "", // HTTPS share link to the actual store
   opening: "08:00", // daily hours in Asia/Kolkata, 24-hour notation
   closing: "22:00",
-  pharmacist: ["Rohan Saha", "रोहन साहा"],
-  registration: "DEMO-UP-001",
-  holder: ["Aman Saha", "अमन साहा"],
-  form20: "DEMO-20-001",
-  form21: "DEMO-21-001",
+  pharmacist: ["Avanish Gaur", "अवनीश गौर"],
+  registration: "20254674361",
+  qualification: "D.Pharma",
+  holder: ["Avanish Gaur", "अवनीश गौर"],
+  constitution: ["Proprietary (Avanish Gaur)", "प्रोप्राइटरी (अवनीश गौर)"],
+  form20: "RLF20UP2026014502",
+  form21: "RLF21UP2026014476",
+  issueDate: "17 Jun 2026",
+  validUpto: "16 Jun 2031",
+  fileNo: "UP/RL/F19/2026/17747",
+  siteId: "UP0141125",
+  authority: [
+    "Ayodhya Division, Food Safety And Drug Administration, Uttar Pradesh",
+    "अयोध्या मंडल, खाद्य सुरक्षा एवं औषधि प्रशासन, उत्तर प्रदेश",
+  ],
   stockDate: "2026-12-28",
 };

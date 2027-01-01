@@ -367,12 +367,28 @@ export function StockCatalogue() {
       </table>
 
       <div className="empty" hidden={matches.length !== 0}>
-        <h2>{t("No matches found", "कोई उत्पाद नहीं मिला")}</h2>
+        <h2>
+          {source === "loading"
+            ? t("Loading live stock...", "लाइव स्टॉक लोड हो रहा है...")
+            : source === "live" && items.length === 0
+              ? t("Live stock list is being updated", "लाइव स्टॉक सूची अपडेट हो रही है")
+              : t("No matches found", "कोई उत्पाद नहीं मिला")}
+        </h2>
         <p>
-          {t(
-            "Try a shorter name or clear the filters.",
-            "दवा का नाम छोटा करके खोजें या फ़िल्टर हटाएँ।",
-          )}
+          {source === "loading"
+            ? t(
+                "Fetching the latest verified medicines from the store.",
+                "दुकान से ताज़ा सत्यापित दवाएँ लायी जा रही हैं।",
+              )
+            : source === "live" && items.length === 0
+              ? t(
+                  "Publish verified medicines from the admin dashboard, or call/WhatsApp the store to confirm availability.",
+                  "एडमिन डैशबोर्ड से सत्यापित दवाएँ पब्लिश करें, या उपलब्धता पूछने के लिए कॉल/WhatsApp करें।",
+                )
+              : t(
+                  "Try a shorter name or clear the filters.",
+                  "दवा का नाम छोटा करके खोजें या फ़िल्टर हटाएँ।",
+                )}
         </p>
         <Link className="button" href={href("/visit")}>
           {t("Store information", "दुकान की जानकारी")}

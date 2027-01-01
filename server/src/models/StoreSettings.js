@@ -18,13 +18,16 @@ const storeSettingsSchema = new mongoose.Schema(
     },
     locality: {
       type: bilingualSchema,
-      default: () => ({ en: "Sultanpur, Uttar Pradesh", hi: "सुल्तानपुर, उत्तर प्रदेश" }),
+      default: () => ({
+        en: "Alipur Bazar, Kadipur, Sultanpur",
+        hi: "अलीपुर बाज़ार, कादीपुर, सुल्तानपुर",
+      }),
     },
     address: {
       type: bilingualSchema,
       default: () => ({
-        en: "GATA NO 113 ALIPUR BAZAR VILL BAHAUDDINPUR THANA AKHAND NAGAR, GROUND FLOOR KADIPUR, Sultanpur, Uttar Pradesh-228171",
-        hi: "गाटा नं. 113, अलीपुर बाज़ार, ग्राम बहाउद्दीनपुर, थाना अखंड नगर, ग्राउंड फ्लोर, कादीपुर, सुल्तानपुर, उत्तर प्रदेश-228171",
+        en: "Gata No. 113, Alipur Bazar, Vill. Bahauddinpur, Thana Akhand Nagar, Ground Floor, Kadipur, Sultanpur, Uttar Pradesh – 228171",
+        hi: "गाटा नं. 113, अलीपुर बाज़ार, ग्राम बहाउद्दीनपुर, थाना अखंड नगर, ग्राउंड फ्लोर, कादीपुर, सुल्तानपुर, उत्तर प्रदेश – 228171",
       }),
     },
     state: { type: String, default: "Uttar Pradesh", trim: true },
@@ -37,12 +40,25 @@ const storeSettingsSchema = new mongoose.Schema(
       default: () => ({ en: "", hi: "" }),
     },
     registration: { type: String, default: "", trim: true },
+    qualification: { type: String, default: "", trim: true },
     holder: {
+      type: bilingualSchema,
+      default: () => ({ en: "", hi: "" }),
+    },
+    constitution: {
       type: bilingualSchema,
       default: () => ({ en: "", hi: "" }),
     },
     form20: { type: String, default: "", trim: true },
     form21: { type: String, default: "", trim: true },
+    issueDate: { type: String, default: "", trim: true },
+    validUpto: { type: String, default: "", trim: true },
+    fileNo: { type: String, default: "", trim: true },
+    siteId: { type: String, default: "", trim: true },
+    authority: {
+      type: bilingualSchema,
+      default: () => ({ en: "", hi: "" }),
+    },
     stockUpdatedAt: { type: Date, default: () => new Date() },
     openingClosingCountDate: { type: String, default: null },
     exactPublicQuantity: { type: Boolean, default: false },

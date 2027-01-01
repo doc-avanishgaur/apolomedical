@@ -7,6 +7,7 @@ import { usePublicCatalogue } from "./PublicCatalogueProvider";
 import { SiteHeader, type PageKey } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { MobileDock } from "./MobileDock";
+import { FloatingContactButtons } from "./FloatingContactButtons";
 
 const PAGE_TITLES: Record<PageKey, readonly [string, string]> = {
   index: ["Home", "होम"],
@@ -40,6 +41,7 @@ export function SiteShell({
       <main id="content" className="site-main">
         {children}
       </main>
+      <FloatingContactButtons />
       <MobileDock current={current} />
       <SiteFooter current={current} />
     </div>

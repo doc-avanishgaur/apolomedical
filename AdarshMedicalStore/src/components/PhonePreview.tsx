@@ -45,7 +45,7 @@ export function PhonePreview() {
     <div className="phone-preview-body">
       <main className="phone-preview-main">
         <section>
-          <img src="/assets/mark.svg" width={48} height={48} alt="" />
+          <img src="/assets/logo.png" height={48} alt="A POLO PHARMACY logo" style={{ width: "auto", height: 48, objectFit: "contain", mixBlendMode: "multiply" }} />
           <h1>Bloom phone preview</h1>
           <div
             className="phone-preview-widths"

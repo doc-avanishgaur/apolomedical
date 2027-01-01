@@ -19,7 +19,10 @@ async function main() {
     const email = (process.env.OWNER_EMAIL || (rl ? await prompt(rl, "Owner email") : ""))
       .toLowerCase()
       .trim();
-    const password = process.env.OWNER_PASSWORD || (rl ? await prompt(rl, "Owner password (min 8 chars)") : "");
+    const password =
+      process.env.OWNER_PASSWORD ||
+      process.env.OWNER_PASS ||
+      (rl ? await prompt(rl, "Owner password (min 8 chars)") : "");
     const isPharmacistRaw =
       process.env.OWNER_IS_PHARMACIST ??
       (rl ? await prompt(rl, "Also hold pharmacist role separately? (yes/no)", "no") : "no");

@@ -19,7 +19,12 @@ import {
   writeCachedCatalogue,
 } from "@/lib/publicApi";
 
-export type CatalogueSource = "local_demo" | "live" | "stale" | "unavailable";
+export type CatalogueSource =
+  | "loading"
+  | "local_demo"
+  | "live"
+  | "stale"
+  | "unavailable";
 
 interface PublicCatalogueContextValue {
   store: PharmacyConfig;
@@ -32,6 +37,7 @@ interface PublicCatalogueContextValue {
 }
 
 const PublicCatalogueContext = createContext<PublicCatalogueContextValue | null>(null);
+const POLL_INTERVAL_MS = 30_000;
 
 export function PublicCatalogueProvider({ children }: { children: React.ReactNode }) {
   const isProdWithoutApi =
@@ -43,7 +49,7 @@ export function PublicCatalogueProvider({ children }: { children: React.ReactNod
   );
   const [exactQuantityShown, setExactQuantityShown] = useState(!PUBLIC_API_BASE);
   const [source, setSource] = useState<CatalogueSource>(
-    PUBLIC_API_BASE ? "unavailable" : isProdWithoutApi ? "unavailable" : "local_demo",
+    PUBLIC_API_BASE ? "loading" : isProdWithoutApi ? "unavailable" : "local_demo",
   );
   const [lastUpdatedIso, setLastUpdatedIso] = useState<string | null>(null);
   const [staleError, setStaleError] = useState<string | null>(null);
@@ -67,11 +73,13 @@ export function PublicCatalogueProvider({ children }: { children: React.ReactNod
         setStore(mapPublicStoreToConfig(cached.payload));
         setItems(mapPublicItemsToRows(cached.payload.items || []));
         setExactQuantityShown(Boolean(cached.payload.store?.exactPublicQuantity));
-        setLastUpdatedIso(cached.payload.stockUpdatedAt || new Date(cached.fetchedAt).toISOString());
+        setLastUpdatedIso(
+          cached.payload.stockUpdatedAt || new Date(cached.fetchedAt).toISOString(),
+        );
         setSource("stale");
         setStaleError(err instanceof Error ? err.message : "Network error");
       } else {
-        // NEVER substitute demo stock when live API is unavailable in production!
+        // Never substitute demo stock when live API is unavailable.
         setItems([]);
         setSource("unavailable");
         setStaleError(err instanceof Error ? err.message : "Store API unreachable");
@@ -82,9 +90,22 @@ export function PublicCatalogueProvider({ children }: { children: React.ReactNod
   useEffect(() => {
     if (!PUBLIC_API_BASE) return;
     loadCatalogue();
+
     const onFocus = () => loadCatalogue();
+    const onVisibility = () => {
+      if (!document.hidden) loadCatalogue();
+    };
+    const intervalId = window.setInterval(() => {
+      if (!document.hidden) loadCatalogue();
+    }, POLL_INTERVAL_MS);
+
     window.addEventListener("focus", onFocus);
-    return () => window.removeEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.clearInterval(intervalId);
+    };
   }, [loadCatalogue]);
 
   const value = useMemo<PublicCatalogueContextValue>(

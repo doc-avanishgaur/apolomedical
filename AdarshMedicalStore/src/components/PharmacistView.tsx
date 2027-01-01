@@ -18,7 +18,7 @@ export function PharmacistView() {
         <div className="wrap split profile">
           <img
             className="portrait"
-            src="/assets/pharmacist.webp"
+            src="/assets/doctor.png"
             alt={t("Pharmacist", "फार्मासिस्ट")}
             width={1402}
             height={1122}
@@ -30,7 +30,17 @@ export function PharmacistView() {
             <h1>{read(store.pharmacist)}</h1>
             <dl className="info-list">
               <div>
-                <dt>{t("Registration number", "पंजीकरण संख्या")}</dt>
+                <dt>{t("Designation", "पद")}</dt>
+                <dd>{t("Registered Pharmacist", "पंजीकृत फार्मासिस्ट")}</dd>
+              </div>
+              {store.qualification && (
+                <div>
+                  <dt>{t("Qualification", "योग्यता")}</dt>
+                  <dd>{store.qualification}</dd>
+                </div>
+              )}
+              <div>
+                <dt>{t("Registration / Member ID", "पंजीकरण / सदस्य संख्या")}</dt>
                 <dd>{store.registration}</dd>
               </div>
               <div>
@@ -45,8 +55,8 @@ export function PharmacistView() {
             {store.demo && (
               <p className="notice">
                 {t(
-                  "Sample profile · The portrait and registration are fictional.",
-                  "नमूना प्रोफ़ाइल · चित्र और पंजीकरण काल्पनिक हैं।",
+                  "Note: Replace the illustrative portrait image with an authorised photograph of the pharmacist.",
+                  "नोट: फ़ोटो अभी उदाहरणात्मक है; इसे फार्मासिस्ट की अधिकृत फ़ोटो से बदलें।",
                 )}
               </p>
             )}

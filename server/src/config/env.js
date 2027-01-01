@@ -24,7 +24,7 @@ const envSchema = z.object({
   SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(168),
   CORS_ORIGINS: z
     .string()
-    .default("http://localhost:5173,http://localhost:3000"),
+    .default("http://localhost:5173,http://localhost:3000,http://localhost:3001"),
   UPLOAD_DIR: z.string().default("./private_uploads"),
   MAX_UPLOAD_MB: z.coerce.number().min(1).max(20).default(8),
   OCR_PROVIDER: z.enum(["tesseract", "vision"]).default("tesseract"),

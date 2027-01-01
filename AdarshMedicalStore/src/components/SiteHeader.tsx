@@ -14,9 +14,20 @@ export function SiteHeader({ current }: { current: PageKey }) {
   const { isHindi, t, read, href, toggleLang } = useLanguage();
   const { store } = usePublicCatalogue();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
   const hasPhone = isValidPhone(store.phone);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled((prev) => (prev ? y > 12 : y > 48));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -39,23 +50,19 @@ export function SiteHeader({ current }: { current: PageKey }) {
   }, [menuOpen]);
 
   return (
-    <header ref={headerRef} className="site-header">
+    <header
+      ref={headerRef}
+      className={`site-header${scrolled ? " scrolled" : ""}`}
+    >
       <div className="wrap top">
         <Link className="logo" href={href("/")}>
-          <img src="/assets/mark.svg" width={42} height={42} alt="" />
+          <img src="/assets/logo.png" height={42} alt="A POLO PHARMACY logo" className="brand-logo" />
           <span>{read(store.name)}</span>
         </Link>
         <nav
           id="navigation"
           className={`site-nav${menuOpen ? " expanded" : ""}`}
         >
-          <Link
-            href={href("/")}
-            aria-current={current === "index" ? "page" : undefined}
-            onClick={() => setMenuOpen(false)}
-          >
-            {t("Home", "होम")}
-          </Link>
           <Link
             href={href("/stock")}
             aria-current={current === "stock" ? "page" : undefined}

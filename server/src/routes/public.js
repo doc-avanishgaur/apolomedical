@@ -7,7 +7,7 @@ const router = Router();
 router.get("/catalogue", async (_req, res, next) => {
   try {
     const payload = await getPublicCatalogue();
-    res.setHeader("Cache-Control", "public, max-age=15");
+    res.setHeader("Cache-Control", "no-store, max-age=0");
     return res.json(payload);
   } catch (err) {
     return next(err);

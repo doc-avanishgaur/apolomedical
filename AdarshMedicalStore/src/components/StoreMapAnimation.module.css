@@ -1,0 +1,307 @@
+.root {
+  width: 100%;
+  height: 460px;
+  position: relative;
+  isolation: isolate;
+  background: #faebda;
+  overflow: hidden;
+  border-top: 1px solid #f0dfd1;
+  border-bottom: 1px solid #f0dfd1;
+}
+
+.map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #fff8eeaf, transparent 48%);
+  pointer-events: none;
+}
+
+.map:focus-visible {
+  outline: 4px solid #086149;
+  outline-offset: -5px;
+}
+
+.scene {
+  display: block;
+  height: 100%;
+  width: auto;
+  position: absolute;
+  left: 67%;
+  top: 0;
+  transform: translateX(-50%);
+  max-width: none;
+  aspect-ratio: 6;
+  fill: none;
+  stroke: none;
+}
+
+.card {
+  position: absolute;
+  left: clamp(24px, 8.5%, 200px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(372px, 38%);
+  padding: 28px;
+  border: 1px solid #fff8f3;
+  border-radius: 26px;
+  background: #fffefa;
+  box-shadow: 0 11px 34px #62341622, 0 3px 8px #65352311;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brandLogo {
+  width: 55px;
+  height: auto;
+  display: block;
+  flex: none;
+}
+
+.title {
+  font-family: DM, Hindi, system-ui, sans-serif;
+  font-size: clamp(17px, 1.6vw, 22px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  color: #301e34;
+  margin: 0;
+}
+
+.address {
+  margin: 19px 0 23px;
+  font-size: clamp(15px, 1.25vw, 18px);
+  font-style: normal;
+  line-height: 1.45;
+  color: #675d69;
+}
+
+.addressPrimary {
+  display: block;
+  font-size: 1.08em;
+  font-weight: 700;
+  color: #301e34;
+  margin-bottom: 2px;
+}
+
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54px;
+  border-radius: 40px;
+  background: #c9392e;
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+  padding: 10px 15px;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.24s, box-shadow 0.24s;
+}
+
+.cta:hover {
+  background: #af2a21;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px #62341626;
+}
+
+.cta:focus-visible {
+  outline: 3px solid #086149;
+  outline-offset: 3px;
+}
+
+.ctaIcon {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.control {
+  position: absolute;
+  right: clamp(14px, 3vw, 60px);
+  top: 19px;
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border: 1px solid #dfd6cf;
+  background: #fffefa;
+  color: #301e34;
+  border-radius: 50%;
+  box-shadow: 0 3px 10px #301e3411;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.control:hover {
+  background: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px #301e341a;
+}
+
+.control:focus-visible {
+  outline: 3px solid #086149;
+  outline-offset: 3px;
+}
+
+.controlIcon {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.control[aria-pressed="true"] .pauseIcon,
+.control[aria-pressed="false"] .playIcon {
+  display: none;
+}
+
+.caption {
+  font-size: 14px;
+  margin: 14px auto -4px;
+  text-align: center;
+  color: #655b66;
+}
+
+@media (min-width: 2050px) {
+  .scene {
+    overflow: visible;
+  }
+  .card {
+    left: 12%;
+  }
+}
+
+@media (max-width: 1100px) {
+  .card {
+    left: 4%;
+    padding: 23px;
+  }
+  .scene {
+    left: 70%;
+  }
+}
+
+@media (max-width: 880px) {
+  .root {
+    height: auto;
+    min-height: 460px;
+    background: #fffefa;
+  }
+  .map {
+    height: 272px;
+    position: relative;
+  }
+  .map::after {
+    display: none;
+  }
+  .scene {
+    left: 54%;
+  }
+  .card {
+    position: static;
+    transform: none;
+    width: 100%;
+    padding: 17px 20px 18px;
+    max-width: 580px;
+    margin: auto;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .brandLogo {
+    width: 42px;
+  }
+  .brand {
+    gap: 9px;
+  }
+  .title {
+    font-size: 18px;
+  }
+  .address {
+    margin: 6px 0 12px;
+    font-size: 14px;
+    line-height: 1.42;
+  }
+  .addressPrimary {
+    display: inline;
+    font-size: inherit;
+    font-weight: 400;
+    color: inherit;
+    margin-bottom: 0;
+  }
+  .addressPrimary::after {
+    content: ", ";
+  }
+  .cta {
+    font-size: 16px;
+    min-height: 49px;
+  }
+  .control {
+    top: 12px;
+    right: 12px;
+  }
+  .caption {
+    position: absolute;
+    top: 16px;
+    left: 12px;
+    padding: 6px 11px;
+    color: #453445;
+    background: #fffefa;
+    border-radius: 22px;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px #301e3414;
+  }
+}
+
+@media (max-width: 365px) {
+  .caption {
+    font-size: 11px;
+    left: 7px;
+    padding: 5px 8px;
+  }
+  .card {
+    padding-inline: 14px;
+  }
+  .cta {
+    gap: 7px;
+  }
+  .scene {
+    left: 54%;
+  }
+}
+
+@media (min-height: 700px) and (max-width: 880px) {
+  .map {
+    height: clamp(272px, 75vw, 400px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta,
+  .control {
+    transition: none !important;
+  }
+}
