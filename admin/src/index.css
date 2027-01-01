@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: DM;
+  src: url(/assets/fonts/DMSans_400Regular.woff);
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: DM;
+  src: url(/assets/fonts/DMSans_700Bold.woff);
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Man;
+  src: url(/assets/fonts/Manrope_700Bold.woff);
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Hindi;
+  src: url(/assets/fonts/hi.woff2);
+  font-display: swap;
+}
+
+@theme {
+  --color-ink: #301e34;
+  --color-muted: #6a606a;
+  --color-paper: #fef5ef;
+  --color-coral: #eb5143;
+  --color-coral-btn: #d94235;
+  --color-brand-red: #b73329;
+  --color-line: #e7e0e3;
+  --color-mint-bg: #eff8f4;
+  --color-mint-ink: #146745;
+  --font-display: Man, DM, Hindi, sans-serif;
+  --font-sans: DM, Hindi, sans-serif;
+}
+
+@layer base {
+  html {
+    background: #fcf8f5;
+    color: #301e34;
+    font-family: DM, Hindi, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: #fcf8f5;
+    color: #301e34;
+  }
+  h1, h2, h3, .font-display {
+    font-family: Man, DM, Hindi, sans-serif;
+  }
+  html[lang="hi"] :is(h1, h2, h3) {
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+  button, a, select, input, textarea {
+    -webkit-tap-highlight-color: rgba(235, 81, 67, 0.14);
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid #906add;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+  body:has(input:focus, textarea:focus, select:focus) .mobile-bottom-nav {
+    display: none;
+  }
+}

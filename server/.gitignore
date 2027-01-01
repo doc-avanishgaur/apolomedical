@@ -1,0 +1,12 @@
+node_modules/
+.env
+private_uploads/
+coverage/
+*.log
+*.traineddata
+backups/
+.local-mongo-rs0/
+
+
+.env
+.env.example
